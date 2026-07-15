@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tic Tac Toe</title>
+    <!-- Import Google Fonts for a futuristic, clean typeface -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Canvas for winning confetti explosion -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="game-container">
+        <header>
+            <h1 class="glow-text">NEON GRID</h1>
+            <p class="subtitle">A Premium Tic Tac Toe Experience</p>
+        </header>
+
+        <!-- Configuration Panel -->
+        <section class="config-panel glass-panel" aria-label="Game Setup">
+            <div class="control-group">
+                <label>Game Mode</label>
+                <div class="segmented-control">
+                    <button id="btn-pvp" class="segment-btn active" data-mode="pvp">Local PvP</button>
+                    <button id="btn-ai" class="segment-btn" data-mode="ai">Vs AI</button>
+                </div>
+            </div>
+
+            <div id="difficulty-group" class="control-group hidden">
+                <label>AI Level</label>
+                <div class="segmented-control">
+                    <button id="btn-diff-easy" class="segment-btn active" data-difficulty="easy">Easy</button>
+                    <button id="btn-diff-medium" class="segment-btn" data-difficulty="medium">Medium</button>
+                    <button id="btn-diff-hard" class="segment-btn" data-difficulty="hard">Unbeatable</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scoreboard -->
+        <section class="scoreboard glass-panel" aria-label="Scoreboard">
+            <div class="score-card player-x active" id="score-card-x">
+                <div class="score-label">X (Player 1)</div>
+                <div class="score-val" id="score-x">0</div>
+                <div class="turn-indicator">Your Turn</div>
+            </div>
+            <div class="score-card ties" id="score-card-ties">
+                <div class="score-label">Ties</div>
+                <div class="score-val" id="score-ties">0</div>
+            </div>
+            <div class="score-card player-o" id="score-card-o">
+                <div class="score-label" id="label-player-o">O (Player 2)</div>
+                <div class="score-val" id="score-o">0</div>
+                <div class="turn-indicator">Your Turn</div>
+            </div>
+        </section>
+
+        <!-- The main Board -->
+        <main class="board-container">
+            <div class="board glass-panel" id="board" role="grid" aria-label="Tic Tac Toe Board">
+                <!-- 9 grid cells -->
+                <button class="cell" data-index="0" aria-label="Cell 1" role="gridcell"></button>
+                <button class="cell" data-index="1" aria-label="Cell 2" role="gridcell"></button>
+                <button class="cell" data-index="2" aria-label="Cell 3" role="gridcell"></button>
+                <button class="cell" data-index="3" aria-label="Cell 4" role="gridcell"></button>
+                <button class="cell" data-index="4" aria-label="Cell 5" role="gridcell"></button>
+                <button class="cell" data-index="5" aria-label="Cell 6" role="gridcell"></button>
+                <button class="cell" data-index="6" aria-label="Cell 7" role="gridcell"></button>
+                <button class="cell" data-index="7" aria-label="Cell 8" role="gridcell"></button>
+                <button class="cell" data-index="8" aria-label="Cell 9" role="gridcell"></button>
+            </div>
+        </main>
+
+        <!-- Quick actions / stats -->
+        <section class="game-controls">
+            <button id="btn-restart" class="action-btn restart" aria-label="Restart Current Round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                Restart Round
+            </button>
+            <button id="btn-reset-scores" class="action-btn secondary" aria-label="Reset All Scores">
+                Reset Scores
+            </button>
+            <button id="btn-sound" class="action-btn icon-only" aria-label="Toggle Sound Effects">
+                <!-- Sound On SVG -->
+                <svg id="sound-on-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <!-- Sound Muted SVG (Hidden by default) -->
+                <svg id="sound-off-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+        </section>
+    </div>
+
+    <!-- Announcement Modal for Game End -->
+    <div id="game-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content glass-panel">
+            <h2 id="modal-title" class="modal-title glow-text">ROUND OVER</h2>
+            <p id="modal-message" class="modal-message">Player X Wins!</p>
+            <button id="btn-modal-close" class="action-btn restart">Play Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
